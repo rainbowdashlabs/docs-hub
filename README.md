@@ -76,7 +76,8 @@ export default [
 
 - **Spaces.** Each space is built from one or more `docs/` folders (`ref` defaults to `main`, `path` to `docs`).
   Extra sources get a `mount` folder and `label` and appear as sidebar categories after the main pages.
-  A space with `href` instead of `sources` links to docs hosted elsewhere.
+  A space with `href` instead of `sources` links to docs hosted elsewhere. The sidebar of a space links to
+  the GitHub repository of its main source.
 - **Javadoc.** `javadoc` lists published artifacts. The newest release without a pre-release qualifier across all
   `mavenRepositories` is downloaded and served at `/<space>/javadoc/` (one folder per artifact when there are
   several), restyled with the hub's look and the space's accent. Docs pages link it with

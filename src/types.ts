@@ -97,7 +97,8 @@ export interface JavadocArtifact {
  * One project's documentation: its own route, sidebar, search context and accent colour.
  *
  * A space either has `sources`, which the hub builds, or an `href` to documentation hosted elsewhere.
- * A built space can also serve the Javadoc of its APIs under `/<id>/javadoc/`.
+ * A built space can also serve the Javadoc of its APIs under `/<id>/javadoc/`, and links to the GitHub
+ * repository of its main source in its sidebar.
  */
 export interface Space {
   id: string
