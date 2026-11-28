@@ -4,7 +4,7 @@ import {type Card, writeCards} from './cards.ts'
 import {colourCss, lightOf} from './colours.ts'
 import {writeRedirects} from './redirects.ts'
 import {javadocRouteOf, repositoryUrlOf} from './spaces.ts'
-import type {Group, Link, Site, Space} from './types.ts'
+import type {Group, Link, Logo, Site, Space} from './types.ts'
 
 /**
  * What the theme components read through `usePluginData('docs-hub')`.
@@ -25,6 +25,7 @@ export interface SpaceEntry {
   to?: string
   href?: string
   colour: string
+  logo?: Logo
   repository?: string
   javadoc: Link[]
 }
@@ -46,6 +47,7 @@ export default function hubPlugin(context: LoadContext, site: Site, spaces: Spac
       group: space.group,
       ...(space.href === undefined ? {to: `/${space.id}`} : {href: space.href}),
       colour: lightOf(space.accent ?? site.primary),
+      ...(space.logo === undefined ? {} : {logo: space.logo}),
       ...withRepository(space),
       javadoc: (space.javadoc ?? []).map(artifact => ({
         label: artifact.label ?? 'Javadoc',
@@ -87,7 +89,7 @@ function docCards(allContent: unknown, site: Site, spaces: Space[]): Card[] {
     permalink: doc.permalink,
     title: doc.title,
     description: doc.description,
-    space: {title: space.title, accent: space.accent ?? site.primary},
+    space: {title: space.title, accent: space.accent ?? site.primary, ...(space.logo === undefined ? {} : {logo: space.logo})},
   }))))
 }
 

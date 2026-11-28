@@ -63,6 +63,7 @@ export function validate(site: Site, spaces: Space[]): void {
     if (!groups.has(space.group)) problems.push(`${name}: group "${space.group}" is not in site.groups.`)
     if ((space.sources === undefined) === (space.href === undefined)) problems.push(`${name}: needs either sources or href.`)
     if (space.javadoc !== undefined && space.sources === undefined) problems.push(`${name}: javadoc needs a built space with sources.`)
+    if (space.logo !== undefined && space.sources === undefined) problems.push(`${name}: logo needs a built space with sources.`)
     for (const artifact of space.javadoc ?? []) {
       if (!/^[^:\s]+:[^:\s]+$/.test(artifact.artifact)) problems.push(`${name}: javadoc artifact "${artifact.artifact}" must be group:name.`)
     }
