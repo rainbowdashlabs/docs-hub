@@ -88,7 +88,8 @@ export default [
   `nginx-redirects.conf` in the build output, together with the rules Javadoc needs; the build fails when a route
   target does not exist.
 - **Look.** `primary` and per-space `accent` colours, `stripe` for a band of colours under the navbar and on the
-  preview cards, `customCss` for extra stylesheets.
+  preview cards, `customCss` for extra stylesheets. A built space's `logo` (in the hub's `static` folder) takes the
+  place of the hub's logo in the navbar and on the preview cards of its pages.
 - **Markdown.** Plain `.md` is read as CommonMark. Admonition titles work in both forms, `:::tip Title` and
   `:::tip[Title]`.
 

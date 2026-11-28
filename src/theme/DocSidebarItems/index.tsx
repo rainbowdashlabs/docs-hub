@@ -1,19 +1,15 @@
 import Link from '@docusaurus/Link'
-import {useActivePlugin} from '@docusaurus/plugin-content-docs/client'
-import {usePluginData} from '@docusaurus/useGlobalData'
 import DocSidebarItems from '@theme-init/DocSidebarItems'
 import type DocSidebarItemsType from '@theme/DocSidebarItems'
 import type {ComponentProps, ReactNode} from 'react'
-import type {HubData} from '../../plugin.ts'
+import {useActiveSpace} from '../../activeSpace.ts'
 
 /**
  * The name of the space at the top of its sidebar, with a way back to all spaces and links to the
  * space's repository and Javadoc, so it is always clear which project's docs are open.
  */
 function SpaceHeader(): ReactNode {
-  const pluginId = useActivePlugin()?.pluginId
-  const {spaces} = usePluginData('docs-hub') as HubData
-  const space = spaces.find(candidate => candidate.id === pluginId)
+  const space = useActiveSpace()
   if (space === undefined) return null
   const links = [
     ...(space.repository === undefined ? [] : [{label: 'GitHub', href: space.repository}]),

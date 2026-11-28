@@ -12,6 +12,14 @@ export interface Link {
 }
 
 /**
+ * An image in the hub's `static` folder with its alternative text.
+ */
+export interface Logo {
+  src: string
+  alt: string
+}
+
+/**
  * A column of links in the footer.
  */
 export interface FooterColumn {
@@ -45,7 +53,7 @@ export interface Site {
   url: string
   baseUrl?: string
   favicon: string
-  logo?: {src: string, alt: string}
+  logo?: Logo
   primary: Colour
   groups: Group[]
   navbarLinks?: Link[]
@@ -99,6 +107,8 @@ export interface JavadocArtifact {
  * A space either has `sources`, which the hub builds, or an `href` to documentation hosted elsewhere.
  * A built space can also serve the Javadoc of its APIs under `/<id>/javadoc/`, and links to the GitHub
  * repository of its main source in its sidebar.
+ *
+ * `logo` replaces the hub's logo in the navbar and on the preview cards of a built space's pages.
  */
 export interface Space {
   id: string
@@ -106,6 +116,7 @@ export interface Space {
   description: string
   group: string
   accent?: Colour
+  logo?: Logo
   sources?: Source[]
   href?: string
   javadoc?: JavadocArtifact[]

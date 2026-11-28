@@ -24,6 +24,7 @@ export default [
     title: 'Tool',
     description: 'A space in a second group, using the site colour.',
     group: 'tools',
+    logo: {src: 'img/favicon.svg', alt: 'Tool'},
     sources: [{dir: 'fixture/tool'}],
     javadoc: [{artifact: 'org.slf4j:slf4j-api', label: 'SLF4J API'}],
   },

@@ -4,7 +4,7 @@ import {createRequire} from 'node:module'
 import {dirname, extname, join} from 'node:path'
 import satori from 'satori'
 import {bands, darkOf} from './colours.ts'
-import type {Colour, Site} from './types.ts'
+import type {Colour, Logo, Site} from './types.ts'
 
 export const CARDS_DIR = 'og'
 const WIDTH = 1200
@@ -18,7 +18,7 @@ export interface Card {
   permalink: string
   title: string
   description?: string
-  space?: {title: string, accent: Colour}
+  space?: {title: string, accent: Colour, logo?: Logo}
 }
 
 interface Node {
@@ -45,8 +45,14 @@ export async function writeCards(site: Site, siteDir: string, outDir: string, ca
     style: 'normal' as const,
     data: readFileSync(require.resolve(`@fontsource/noto-sans/files/noto-sans-latin-${weight}-normal.woff`)),
   }))
-  const logo = site.logo === undefined ? undefined : dataUrl(join(siteDir, 'static', site.logo.src))
+  const logos = new Map<string, string>()
+  const logoOf = (logo: Logo): string => {
+    if (!logos.has(logo.src)) logos.set(logo.src, dataUrl(join(siteDir, 'static', logo.src)))
+    return logos.get(logo.src)!
+  }
   for (const card of cards) {
+    const shown = card.space?.logo ?? site.logo
+    const logo = shown === undefined ? undefined : logoOf(shown)
     const svg = await satori(layout(site, card, logo) as never, {width: WIDTH, height: HEIGHT, fonts})
     const file = join(outDir, ...cardPathOf(card.permalink).split('/'))
     mkdirSync(dirname(file), {recursive: true})
