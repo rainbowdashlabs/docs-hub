@@ -28,10 +28,10 @@ export async function syncJavadoc(siteDir: string, site: Site, spaces: Space[]):
   for (const space of builtSpaces(spaces)) {
     for (const artifact of space.javadoc ?? []) {
       const {repository, version} = await locate(artifact, repositories)
-      const jar = await download(siteDir, repository, artifact, version)
+      const files = await javadocFiles(siteDir, repository, artifact, version)
       const route = javadocRouteOf(space, artifact)
       const target = join(siteDir, JAVADOC_DIR, ...route.split('/').filter(Boolean))
-      unpack(jar, target, `${site.baseUrl ?? '/'}${space.id}`, space.title)
+      unpack(files, target, `${site.baseUrl ?? '/'}${space.id}`, space.title)
       writeFileSync(join(target, STYLESHEET), javadocCss(site, space))
       console.log(`[docs-hub] ${route} <- ${artifact.artifact}:${version}`)
     }
@@ -84,20 +84,42 @@ export function compareVersions(a: string, b: string): number {
   return 0
 }
 
-async function download(siteDir: string, repository: string, artifact: JavadocArtifact, version: string): Promise<Uint8Array> {
+/**
+ * The files of an artifact's Javadoc jar, from the cache or downloaded. A download that is cut short or
+ * empty is tried once more and never cached; a jar without an `index.html` fails the build with the
+ * artifact's name.
+ */
+async function javadocFiles(siteDir: string, repository: string, artifact: JavadocArtifact, version: string): Promise<Record<string, Uint8Array>> {
   const cached = join(siteDir, CACHE, artifactPath(artifact), `${version}.jar`)
-  if (existsSync(cached) && !version.endsWith('-SNAPSHOT')) return readFileSync(cached)
-  const response = await fetch(jarUrl(repository, artifact, version))
-  if (!response.ok) throw new Error(`Could not download the Javadoc of ${artifact.artifact}:${version}: HTTP ${response.status}.`)
-  const jar = new Uint8Array(await response.arrayBuffer())
-  mkdirSync(dirname(cached), {recursive: true})
-  writeFileSync(cached, jar)
-  return jar
+  if (existsSync(cached) && !version.endsWith('-SNAPSHOT')) {
+    const files = javadocOf(readFileSync(cached))
+    if (files !== undefined) return files
+  }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetch(jarUrl(repository, artifact, version))
+    if (!response.ok) throw new Error(`Could not download the Javadoc of ${artifact.artifact}:${version}: HTTP ${response.status}.`)
+    const jar = new Uint8Array(await response.arrayBuffer())
+    const files = javadocOf(jar)
+    if (files === undefined) continue
+    mkdirSync(dirname(cached), {recursive: true})
+    writeFileSync(cached, jar)
+    return files
+  }
+  throw new Error(`The Javadoc jar of ${artifact.artifact}:${version} from ${repository} has no index.html, also on a second download.`)
 }
 
-function unpack(jar: Uint8Array, target: string, spaceRoute: string, spaceTitle: string): void {
+function javadocOf(jar: Uint8Array): Record<string, Uint8Array> | undefined {
+  try {
+    const files = unzipSync(jar)
+    return 'index.html' in files ? files : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function unpack(files: Record<string, Uint8Array>, target: string, spaceRoute: string, spaceTitle: string): void {
   const back = `<li><a href="${spaceRoute}">&larr; ${escapeHtml(spaceTitle)}</a></li>`
-  for (const [name, content] of Object.entries(unzipSync(jar))) {
+  for (const [name, content] of Object.entries(files)) {
     if (name.endsWith('/') || name.startsWith('META-INF/')) continue
     const file = join(target, ...name.split('/'))
     mkdirSync(dirname(file), {recursive: true})
