@@ -35,6 +35,15 @@ export function spaceDirOf(space: Space): string {
   return `${SPACES_DIR}/${space.id}`
 }
 
+/**
+ * The GitHub page of the repository a built space's main pages come from, or nothing when they live
+ * in the hub itself.
+ */
+export function repositoryUrlOf(space: Space): string | undefined {
+  const root = space.sources?.find(source => source.mount === undefined)
+  return root !== undefined && isRepositorySource(root) ? `https://github.com/${root.repo}` : undefined
+}
+
 export function builtSpaces(spaces: Space[]): Space[] {
   return spaces.filter(space => space.sources !== undefined)
 }

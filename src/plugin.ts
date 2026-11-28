@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url'
 import {type Card, writeCards} from './cards.ts'
 import {colourCss, lightOf} from './colours.ts'
 import {writeRedirects} from './redirects.ts'
-import {javadocRouteOf} from './spaces.ts'
+import {javadocRouteOf, repositoryUrlOf} from './spaces.ts'
 import type {Group, Link, Site, Space} from './types.ts'
 
 /**
@@ -25,6 +25,7 @@ export interface SpaceEntry {
   to?: string
   href?: string
   colour: string
+  repository?: string
   javadoc: Link[]
 }
 
@@ -45,6 +46,7 @@ export default function hubPlugin(context: LoadContext, site: Site, spaces: Spac
       group: space.group,
       ...(space.href === undefined ? {to: `/${space.id}`} : {href: space.href}),
       colour: lightOf(space.accent ?? site.primary),
+      ...withRepository(space),
       javadoc: (space.javadoc ?? []).map(artifact => ({
         label: artifact.label ?? 'Javadoc',
         href: `${context.baseUrl}${javadocRouteOf(space, artifact).slice(1)}`,
@@ -87,4 +89,9 @@ function docCards(allContent: unknown, site: Site, spaces: Space[]): Card[] {
     description: doc.description,
     space: {title: space.title, accent: space.accent ?? site.primary},
   }))))
+}
+
+function withRepository(space: Space): {repository?: string} {
+  const repository = repositoryUrlOf(space)
+  return repository === undefined ? {} : {repository}
 }

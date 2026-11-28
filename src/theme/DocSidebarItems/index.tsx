@@ -8,20 +8,28 @@ import type {HubData} from '../../plugin.ts'
 
 /**
  * The name of the space at the top of its sidebar, with a way back to all spaces and links to the
- * space's Javadoc, so it is always clear which project's docs are open.
+ * space's repository and Javadoc, so it is always clear which project's docs are open.
  */
 function SpaceHeader(): ReactNode {
   const pluginId = useActivePlugin()?.pluginId
   const {spaces} = usePluginData('docs-hub') as HubData
   const space = spaces.find(candidate => candidate.id === pluginId)
   if (space === undefined) return null
+  const links = [
+    ...(space.repository === undefined ? [] : [{label: 'GitHub', href: space.repository}]),
+    ...space.javadoc,
+  ]
   return (
     <li className="hub-space-header">
       <Link className="hub-space-header__all" to="/">All docs</Link>
       <Link className="hub-space-header__title" to={space.to}>{space.title}</Link>
-      {space.javadoc.map(javadoc => (
-        <a key={javadoc.href} className="hub-space-header__javadoc" href={javadoc.href}>{javadoc.label}</a>
-      ))}
+      {links.length > 0 && (
+        <span className="hub-space-header__links">
+          {links.map(link => (
+            <a key={link.href} className="hub-space-header__link" href={link.href}>{link.label}</a>
+          ))}
+        </span>
+      )}
     </li>
   )
 }

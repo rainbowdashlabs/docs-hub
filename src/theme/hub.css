@@ -91,9 +91,14 @@
   color: var(--ifm-color-primary);
 }
 
-.hub-space-header__javadoc {
-  align-self: flex-start;
+.hub-space-header__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   margin-top: 0.35rem;
+}
+
+.hub-space-header__link {
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--ifm-color-primary);
   border-radius: var(--ifm-button-border-radius);
@@ -102,7 +107,7 @@
   color: var(--ifm-color-primary);
 }
 
-.hub-space-header__javadoc:hover {
+.hub-space-header__link:hover {
   background: var(--ifm-color-primary);
   color: var(--ifm-background-color);
   text-decoration: none;
