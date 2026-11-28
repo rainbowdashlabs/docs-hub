@@ -22,7 +22,7 @@ A hub is a small repository with four files and the package as a dependency:
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@mdx-js/react": "^3.1.1",
-    "docs-hub": "github:rainbowdashlabs/docs-hub#v1.1.0",
+    "docs-hub": "github:rainbowdashlabs/docs-hub#v1.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
